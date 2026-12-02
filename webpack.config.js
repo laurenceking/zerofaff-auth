@@ -6,8 +6,6 @@ const config = require(`./config`);
 
 const CompressionPlugin = require('compression-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
-const BundleAnalyzerPlugin = require("webpack-bundle-analyzer")
-  .BundleAnalyzerPlugin;
 
 const entry = [ './app/app.js' ];
 
@@ -30,16 +28,10 @@ let optimization = {};
 if (isDev) {
   entry.unshift('webpack-hot-middleware/client?path=/__webpack_hmr&timeout=20000&reload=true');
   plugins.push(new webpack.HotModuleReplacementPlugin());
-  plugins.push(new BundleAnalyzerPlugin({
-    analyzerMode: 'server',
-    analyzerPort: '3003',
-    generateStatsFile: true,
-    statsOptions: { source: false }
-  }));
   filename = "assets/bundle.js";
 } else {
   plugins.push(new CompressionPlugin({
-    filename: '[path].gz[query]',
+    filename: '[path][base].gz',
     algorithm: 'gzip',
     test: /\.js$|\.css$|\.html$|\.eot?.+$|\.ttf?.+$|\.woff?.+$|\.svg?.+$/,
     threshold: 10240,
@@ -65,7 +57,7 @@ module.exports = {
     path: __dirname + '/public',
     publicPath: "/"
   },
-  devtool: isDev ? '#source-map' : '',
+  devtool: isDev ? 'source-map' : false,
   optimization: {
   },
   module: {
@@ -73,16 +65,7 @@ module.exports = {
       {
         test: /\.(js)$/,
         exclude: /(node_modules)/,
-        loader: "babel-loader",
-        options: {
-          presets: [
-            "@babel/env",
-            "@babel/react",
-            {
-              plugins: ["@babel/proposal-class-properties"]
-            }
-          ]
-        }
+        loader: "babel-loader"
       },
       {
         test: /\.css$/,
@@ -101,7 +84,7 @@ module.exports = {
       },
       {
         test: /\.(png|jpg|gif)$/,
-        use: 'file-loader'
+        type: 'asset/resource'
       }
     ]
   },

@@ -1,7 +1,7 @@
 const bcrypt = require("bcrypt");
 
 const logger = require("../helpers/logger");
-const { asyncQuery, intToMysqlTimestamp, userSql } = require("../helpers/db");
+const { asyncQuery, intToTimestamp, userSql } = require("../helpers/db");
 const jwt = require("../helpers/jwt");
 
 module.exports = async ({ username, password }) => {
@@ -16,9 +16,10 @@ module.exports = async ({ username, password }) => {
   try {
     const result = await asyncQuery(userSql.select, [username, username]);
     let attempts = 0;
-    if (result[0]) {
-      attempts = result[0].attempts;
-      const timeSinceAttempt = Date.now() - result[0].last_attempt;
+    if (result.rows[0]) {
+      const user = result.rows[0];
+      attempts = user.attempts;
+      const timeSinceAttempt = Date.now() - user.last_attempt;
       if (attempts > 5 && timeSinceAttempt < 5000) {
         return {
           attempts,
@@ -28,7 +29,7 @@ module.exports = async ({ username, password }) => {
           success: false
         };
       }
-      if (result[0].active !== 1) {
+      if (!user.active) {
         return {
           activate: true,
           status: 401,
@@ -37,25 +38,25 @@ module.exports = async ({ username, password }) => {
         };
       }
 
-      const match = await bcrypt.compare(password, result[0].password);
+      const match = await bcrypt.compare(password, user.password);
 
       if (match) {
         const data = {
-          admin: result[0].admin == 1,
-          id: result[0].sub,
-          username: result[0].name,
+          admin: !!user.admin,
+          id: user.sub,
+          username: user.name,
           last_login: Date.now()
         };
         logger.info(data);
         await asyncQuery(userSql.loginSuccess, [
-          intToMysqlTimestamp(Date.now()),
+          intToTimestamp(Date.now()),
           username,
           username
         ]);
         return { success: true, token: jwt.getToken(data) };
       }
       await asyncQuery(userSql.loginFail, [
-        intToMysqlTimestamp(Date.now()),
+        intToTimestamp(Date.now()),
         username,
         username
       ]);

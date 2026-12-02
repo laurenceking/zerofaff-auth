@@ -9,7 +9,7 @@ module.exports = {
       try {
         const { data } = jwt.verifyToken(token);
         const result = await asyncQuery(userSql.activate, [data.id]);
-        if (result.affectedRows === 1) {
+        if (result.rowCount === 1) {
           return { success: true, ...data };
         }
         return { success: false, status: 409, ...data };
@@ -37,8 +37,8 @@ module.exports = {
           nameoremail
         ]);
 
-        if (result[0]) {
-          if (result[0].active === 1) {
+        if (result.rows[0]) {
+          if (result.rows[0].active) {
             return {
               active: true,
               message: "Account already activated",
@@ -48,8 +48,8 @@ module.exports = {
           }
 
           const emailSent = sendActivation({
-            id: result[0].id,
-            email: result[0].email
+            id: result.rows[0].id,
+            email: result.rows[0].email
           });
 
           if (!emailSent) {
@@ -60,7 +60,7 @@ module.exports = {
             };
           }
           return {
-            email: result[0].email,
+            email: result.rows[0].email,
             message: "Activation email resent",
             success: true
           };

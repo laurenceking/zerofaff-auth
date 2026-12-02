@@ -26,12 +26,12 @@ describe("activate", () => {
     const mailSpy = jest.spyOn(mail, "sendRecovery");
 
     const email = "foofoobar";
-    const dbUser = { id: 1, email, active: 0 };
+    const dbUser = { id: 1, email, active: false };
 
     beforeEach(() => {});
 
     it("should return successful when db returns user and send email returns true", async () => {
-      dbSpy.mockImplementationOnce(() => [dbUser]);
+      dbSpy.mockImplementationOnce(() => ({ rows: [dbUser] }));
       mailSpy.mockImplementationOnce(() => true);
 
       expect(dbSpy).toHaveBeenCalledTimes(0);
@@ -49,7 +49,7 @@ describe("activate", () => {
     });
 
     it("should return success false when send email returns false", async () => {
-      dbSpy.mockImplementationOnce(() => [dbUser]);
+      dbSpy.mockImplementationOnce(() => ({ rows: [dbUser] }));
       mailSpy.mockImplementationOnce(() => false);
 
       expect(dbSpy).toHaveBeenCalledTimes(0);
@@ -64,7 +64,7 @@ describe("activate", () => {
     });
 
     it("should return success false when user not found in db", async () => {
-      dbSpy.mockImplementationOnce(() => []);
+      dbSpy.mockImplementationOnce(() => ({ rows: [] }));
 
       const response = await recover.send({ nameOrEmail: email });
       expect(mailSpy).toHaveBeenCalledTimes(0);
@@ -74,7 +74,7 @@ describe("activate", () => {
     });
 
     it("should return success false when user found but email send failed", async () => {
-      dbSpy.mockImplementationOnce(() => [dbUser]);
+      dbSpy.mockImplementationOnce(() => ({ rows: [dbUser] }));
       mailSpy.mockImplementationOnce(() => false);
 
       const response = await recover.send({ nameOrEmail: email });
@@ -129,7 +129,7 @@ describe("activate", () => {
       const passwordHash = "###foo###";
       const id = 1;
 
-      dbSpy.mockImplementationOnce(() => ({ affectedRows: 0 }));
+      dbSpy.mockImplementationOnce(() => ({ rowCount: 0 }));
       jwtSpy.mockImplementationOnce(() => ({ data: { id } }));
       bcryptSpy.mockImplementationOnce(() => passwordHash);
       validateSpy.mockImplementationOnce(() => ({ valid: true }));
@@ -151,7 +151,7 @@ describe("activate", () => {
       const passwordHash = "###foo###";
       const id = 1;
 
-      dbSpy.mockImplementationOnce(() => ({ affectedRows: 1 }));
+      dbSpy.mockImplementationOnce(() => ({ rowCount: 1 }));
       jwtSpy.mockImplementationOnce(() => ({ data: { id } }));
       bcryptSpy.mockImplementationOnce(() => passwordHash);
       validateSpy.mockImplementationOnce(() => ({ valid: true }));

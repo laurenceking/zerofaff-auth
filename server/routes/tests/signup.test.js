@@ -36,7 +36,7 @@ describe("Signup", () => {
   });
 
   it("will return success: false if username or email already registered", async () => {
-    dbSpy.mockImplementationOnce(() => ["boo"]);
+    dbSpy.mockImplementationOnce(() => ({ rows: ["boo"] }));
 
     const response = await signup({ username, email, password });
     expect(dbSpy).toHaveBeenCalledTimes(1);
@@ -50,7 +50,7 @@ describe("Signup", () => {
   });
 
   it("will return success: false if insert fails", async () => {
-    dbSpy.mockImplementation(query => (query === db.userSql.insert ? {} : []));
+    dbSpy.mockImplementation(() => ({ rows: [] }));
     bcryptSpy.mockImplementationOnce(() => "password_hash");
 
     const response = await signup({ username, email, password });
@@ -64,7 +64,7 @@ describe("Signup", () => {
   it("will return success: false if activation email fails to send", async () => {
     const insertId = 1;
     dbSpy.mockImplementation(query =>
-      query === db.userSql.insert ? { insertId } : []
+      query === db.userSql.insert ? { rows: [{ id: insertId }] } : { rows: [] }
     );
     bcryptSpy.mockImplementationOnce(() => "password_hash");
     mailSpy.mockImplementationOnce(() => false);
@@ -81,7 +81,7 @@ describe("Signup", () => {
 
   it("will return success: false if an error is thrown", async () => {
     const error = new Error("Unexpected error");
-    dbSpy.mockImplementationOnce(() => []);
+    dbSpy.mockImplementationOnce(() => ({ rows: [] }));
     bcryptSpy.mockImplementationOnce(() => {
       throw error;
     });
@@ -99,7 +99,7 @@ describe("Signup", () => {
   it("will return success: true the user is inserted and the email sent", async () => {
     const insertId = 1;
     dbSpy.mockImplementation(query =>
-      query === db.userSql.insert ? { insertId } : []
+      query === db.userSql.insert ? { rows: [{ id: insertId }] } : { rows: [] }
     );
     bcryptSpy.mockImplementationOnce(() => "password_hash");
     mailSpy.mockImplementationOnce(() => true);

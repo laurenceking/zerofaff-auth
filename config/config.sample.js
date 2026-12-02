@@ -5,10 +5,10 @@ module.exports = {
   },
   db: {
     host: "localhost",
-    username: "username",
+    port: 5432,
+    user: "username",
     password: "password",
-    database: "database_name",
-    timezone: "UTC"
+    database: "database_name"
   },
   emailContent: {
     from: "Auth <no-reply@localhost:3002>",

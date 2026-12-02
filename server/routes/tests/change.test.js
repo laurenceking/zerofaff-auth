@@ -48,7 +48,7 @@ describe("Change", () => {
 
   it("will return success: false if select cannot find user", async () => {
     validateSpy.mockImplementationOnce(() => ({ valid: true }));
-    dbSpy.mockImplementation(() => []);
+    dbSpy.mockImplementation(() => ({ rows: [] }));
     const response = await change.password({ username, password, newPassword });
     expect(validateSpy).toHaveBeenCalledTimes(1);
     expect(dbSpy).toHaveBeenCalledTimes(1);
@@ -60,8 +60,8 @@ describe("Change", () => {
 
   it("will return success: false if user is not active", async () => {
     validateSpy.mockImplementationOnce(() => ({ valid: true }));
-    const dbUser = { id: 1, active: 0 };
-    dbSpy.mockImplementation(() => [dbUser]);
+    const dbUser = { id: 1, active: false };
+    dbSpy.mockImplementation(() => ({ rows: [dbUser] }));
     const response = await change.password({ username, password, newPassword });
     expect(validateSpy).toHaveBeenCalledTimes(1);
     expect(dbSpy).toHaveBeenCalledTimes(1);
@@ -74,8 +74,8 @@ describe("Change", () => {
 
   it("will return success: false if bcrypt does not match the password", async () => {
     validateSpy.mockImplementationOnce(() => ({ valid: true }));
-    const dbUser = { id: 1, active: 1, password: "non-matching-password" };
-    dbSpy.mockImplementation(() => [dbUser]);
+    const dbUser = { id: 1, active: true, password: "non-matching-password" };
+    dbSpy.mockImplementation(() => ({ rows: [dbUser] }));
     compareSpy.mockImplementationOnce(() => false);
 
     const response = await change.password({ username, password, newPassword });
@@ -90,9 +90,11 @@ describe("Change", () => {
 
   it("will return success: false if the new password is hashed but not inserted into the database", async () => {
     validateSpy.mockImplementationOnce(() => ({ valid: true }));
-    const dbUser = { id: 1, active: 1, password };
+    const dbUser = { id: 1, active: true, password };
     dbSpy.mockImplementation(query =>
-      query === db.userSql.updatePassword ? { affectedRows: 0 } : [dbUser]
+      query === db.userSql.updatePassword
+        ? { rowCount: 0 }
+        : { rows: [dbUser] }
     );
     compareSpy.mockImplementationOnce(() => true);
 
@@ -111,9 +113,11 @@ describe("Change", () => {
 
   it("will return success: false if hashing throws an error", async () => {
     validateSpy.mockImplementationOnce(() => ({ valid: true }));
-    const dbUser = { id: 1, active: 1, password };
+    const dbUser = { id: 1, active: true, password };
     dbSpy.mockImplementation(query =>
-      query === db.userSql.updatePassword ? { affectedRows: 0 } : [dbUser]
+      query === db.userSql.updatePassword
+        ? { rowCount: 0 }
+        : { rows: [dbUser] }
     );
     compareSpy.mockImplementationOnce(() => true);
     hashSpy.mockImplementationOnce(() => {

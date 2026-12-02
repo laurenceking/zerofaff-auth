@@ -27,7 +27,7 @@ describe("activate", () => {
 
     it("should return successful when jwt returns an ID and asyncQuery affects exactly one row", async () => {
       jwtSpy.mockImplementationOnce(() => ({ data: { id } }));
-      dbSpy.mockImplementationOnce(() => ({ affectedRows: 1 }));
+      dbSpy.mockImplementationOnce(() => ({ rowCount: 1 }));
 
       expect(jwtSpy).toHaveBeenCalledTimes(0);
       expect(dbSpy).toHaveBeenCalledTimes(0);
@@ -42,7 +42,7 @@ describe("activate", () => {
 
     it("should return success: false when jwt returns an ID but asyncQuery does not affect one row", async () => {
       jwtSpy.mockImplementationOnce(() => ({ data: { id } }));
-      dbSpy.mockImplementationOnce(() => ({ affectedRows: 0 }));
+      dbSpy.mockImplementationOnce(() => ({ rowCount: 0 }));
 
       expect(jwtSpy).toHaveBeenCalledTimes(0);
       expect(dbSpy).toHaveBeenCalledTimes(0);
@@ -121,7 +121,7 @@ describe("activate", () => {
     it("should return success: false when db returns no rows", async () => {
       const nameoremail = "foofoo";
 
-      dbSpy.mockImplementationOnce(() => []);
+      dbSpy.mockImplementationOnce(() => ({ rows: [] }));
 
       expect(dbSpy).toHaveBeenCalledTimes(0);
       const response = await activate.resend({ nameoremail });
@@ -154,7 +154,7 @@ describe("activate", () => {
     });
 
     it("should return success: false and active: true when user is active and does not send email", async () => {
-      dbSpy.mockImplementationOnce(() => [{ active: 1 }]);
+      dbSpy.mockImplementationOnce(() => ({ rows: [{ active: true }] }));
 
       expect(dbSpy).toHaveBeenCalledTimes(0);
       const response = await activate.resend({ nameoremail });
@@ -167,8 +167,8 @@ describe("activate", () => {
     });
 
     it("should return success: false if send email fails", async () => {
-      const dbUser = { id: 1, email: "foofoobar", active: 0 };
-      dbSpy.mockImplementationOnce(() => [dbUser]);
+      const dbUser = { id: 1, email: "foofoobar", active: false };
+      dbSpy.mockImplementationOnce(() => ({ rows: [dbUser] }));
       mailSpy.mockImplementationOnce(() => false);
       expect(dbSpy).toHaveBeenCalledTimes(0);
       const response = await activate.resend({ nameoremail });
@@ -185,8 +185,8 @@ describe("activate", () => {
     });
 
     it("should return success: true if send email succeeds", async () => {
-      const dbUser = { id: 1, email: "foofoobar", active: 0 };
-      dbSpy.mockImplementationOnce(() => [dbUser]);
+      const dbUser = { id: 1, email: "foofoobar", active: false };
+      dbSpy.mockImplementationOnce(() => ({ rows: [dbUser] }));
       mailSpy.mockImplementationOnce(() => true);
       expect(dbSpy).toHaveBeenCalledTimes(0);
       const response = await activate.resend({ nameoremail });
