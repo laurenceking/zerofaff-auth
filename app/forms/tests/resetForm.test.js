@@ -56,7 +56,7 @@ describe("ResetForm", () => {
 
     expect(window.location.href).toBe(global.window.location.href);
     cancelButton.props.onClick();
-    expect(window.location.href).toBe("/");
+    expect(window.location.pathname).toBe("/");
   });
 
   it("renders a reset button that fires the reset api call", () => {

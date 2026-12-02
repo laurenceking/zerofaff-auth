@@ -1,4 +1,4 @@
-const mysql = require("mysql");
+const { Pool } = require("pg");
 const logger = require("./logger");
 
 const config = require("../../config");
@@ -6,59 +6,52 @@ const config = require("../../config");
 let pool = null;
 
 const createPool = () => {
-  pool = mysql.createPool({
+  pool = new Pool({
     host: config.db.host,
-    user: config.db.username,
+    port: config.db.port,
+    user: config.db.user,
     password: config.db.password,
     database: config.db.database,
-    supportBigNumbers: true,
-    bigNumberStrings: true,
-    multipleStatements: true,
-    timezone: config.db.timezone
+    max: 10
   });
+  pool.on("error", error => logger.error(error));
 };
 
-const asyncQuery = (query, variables, debug) => {
+const asyncQuery = async (query, variables = [], debug = false) => {
   if (!pool) {
     createPool();
   }
 
-  return new Promise((resolve, reject) => {
-    pool.query(query, variables, function(err, rows) {
-      if (debug) {
-        console.log(this.sql);
-      }
-      if (err) {
-        logger.error(err);
-        return reject(err);
-      }
-      return resolve(rows);
-    });
-  });
+  try {
+    const result = await pool.query(query, variables);
+    if (debug) {
+      console.log(query, variables);
+    }
+    return result;
+  } catch (error) {
+    logger.error(error);
+    throw error;
+  }
 };
 
-const intToMysqlTimestamp = num => {
-  const date = new Date(num);
-  return `${date.toISOString().slice(0, 10)} ${date
-    .toISOString()
-    .slice(11, 19)}`;
-};
+const intToTimestamp = num => new Date(num).toISOString();
 
-const activate = "UPDATE users SET active = 1 WHERE id = ? LIMIT 1";
-const insert = "INSERT INTO users SET ?";
+const activate = "UPDATE users SET active = true WHERE id = $1";
+const insert =
+  "INSERT INTO users (username, email, password) VALUES ($1, $2, $3) RETURNING id";
 const loginFail =
-  "UPDATE users SET attempts = attempts + 1, last_attempt = ? WHERE username = ? OR email = ? LIMIT 1";
+  "UPDATE users SET attempts = attempts + 1, last_attempt = $1 WHERE username = $2 OR email = $3";
 const loginSuccess =
-  "UPDATE users SET attempts = 0, last_attempt = null, last_login = ? WHERE username = ? OR email = ? LIMIT 1";
+  "UPDATE users SET attempts = 0, last_attempt = null, last_login = $1 WHERE username = $2 OR email = $3";
 const select =
-  "SELECT id AS sub, username AS name, password, active, admin, last_login, attempts, last_attempt FROM users WHERE (username = ? OR email = ?) LIMIT 1";
+  "SELECT id AS sub, username AS name, password, active, admin, last_login, attempts, last_attempt FROM users WHERE (username = $1 OR email = $2) LIMIT 1";
 const selectNoPassword =
-  "SELECT id, username, email, active FROM users WHERE username = ? OR email = ? LIMIT 1";
-const updatePassword = "UPDATE users SET password = ? WHERE id = ? LIMIT 1";
+  "SELECT id, username, email, active FROM users WHERE username = $1 OR email = $2 LIMIT 1";
+const updatePassword = "UPDATE users SET password = $1 WHERE id = $2";
 
 module.exports = {
   asyncQuery,
-  intToMysqlTimestamp,
+  intToTimestamp,
   userSql: {
     activate,
     insert,

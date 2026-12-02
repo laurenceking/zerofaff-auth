@@ -14,10 +14,10 @@ module.exports = {
           nameOrEmail
         ]);
 
-        if (result[0]) {
+        if (result.rows[0]) {
           const emailSent = sendRecovery({
-            id: result[0].id,
-            email: result[0].email
+            id: result.rows[0].id,
+            email: result.rows[0].email
           });
 
           if (!emailSent) {
@@ -55,7 +55,7 @@ module.exports = {
           passwordHash,
           data.id
         ]);
-        if (result.affectedRows === 1) {
+        if (result.rowCount === 1) {
           return { success: true };
         } else {
           return { success: false, status: 404, message: "User not found" };

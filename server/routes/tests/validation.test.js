@@ -27,7 +27,7 @@ describe("Validation", () => {
     });
 
     it("will return success: false if email is already in the db", async () => {
-      dbSpy.mockImplementationOnce(() => ["boo"]);
+      dbSpy.mockImplementationOnce(() => ({ rows: ["boo"] }));
 
       const response = await validation.usernameOrEmail({ usernameOrEmail });
       expect(dbSpy).toHaveBeenCalledTimes(1);
@@ -51,7 +51,7 @@ describe("Validation", () => {
     });
 
     it("will return success: true if no email found", async () => {
-      dbSpy.mockImplementationOnce(() => []);
+      dbSpy.mockImplementationOnce(() => ({ rows: [] }));
 
       const response = await validation.usernameOrEmail({ usernameOrEmail });
       expect(dbSpy).toHaveBeenCalledTimes(1);

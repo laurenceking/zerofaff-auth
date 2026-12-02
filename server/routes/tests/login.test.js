@@ -40,7 +40,7 @@ describe("Login", () => {
   });
 
   it("will return success: false and activate: true user is not active", async () => {
-    dbSpy.mockImplementationOnce(() => [{ active: 0 }]);
+    dbSpy.mockImplementationOnce(() => ({ rows: [{ active: false }] }));
     expect(dbSpy).toHaveBeenCalledTimes(0);
     const response = await login({ username, password });
     expect(dbSpy).toHaveBeenCalledTimes(1);
@@ -53,7 +53,7 @@ describe("Login", () => {
   });
 
   it("will return success: false if user cannot be found", async () => {
-    dbSpy.mockImplementationOnce(() => []);
+    dbSpy.mockImplementationOnce(() => ({ rows: [] }));
     expect(dbSpy).toHaveBeenCalledTimes(0);
     const response = await login({ username, password });
     expect(dbSpy).toHaveBeenCalledTimes(1);
@@ -65,9 +65,9 @@ describe("Login", () => {
 
   it("will return success: false if password comparison doesn't match", async () => {
     const savedPassword = "foobar";
-    dbSpy.mockImplementationOnce(() => [
-      { username, password: savedPassword, active: 1 }
-    ]);
+    dbSpy.mockImplementationOnce(() => ({
+      rows: [{ username, password: savedPassword, active: true }]
+    }));
 
     expect(dbSpy).toHaveBeenCalledTimes(0);
     expect(bcryptSpy).toHaveBeenCalledTimes(0);
@@ -83,9 +83,9 @@ describe("Login", () => {
 
   it("will return success: false if password comparison doesn't match", async () => {
     const savedPassword = "foobar";
-    dbSpy.mockImplementationOnce(() => [
-      { username, password: savedPassword, active: 1, attempts: 5 }
-    ]);
+    dbSpy.mockImplementationOnce(() => ({
+      rows: [{ username, password: savedPassword, active: true, attempts: 5 }]
+    }));
     bcryptSpy.mockImplementationOnce((p1, p2) => p1 === p2);
 
     expect(dbSpy).toHaveBeenCalledTimes(0);
@@ -104,13 +104,13 @@ describe("Login", () => {
   it("will return success: true if password comparison matches", async () => {
     const userRecord = {
       sub: 1,
-      admin: 1,
+      admin: true,
       name: username,
       password,
-      active: 1
+      active: true
     };
     const newToken = "New_Token";
-    dbSpy.mockImplementationOnce(() => [userRecord]);
+    dbSpy.mockImplementationOnce(() => ({ rows: [userRecord] }));
     bcryptSpy.mockImplementationOnce((p1, p2) => p1 === p2);
     jwtSpy.mockImplementationOnce(() => newToken);
 
@@ -139,16 +139,16 @@ describe("Login", () => {
   it("will return success: false if too many attempts too quickly", async () => {
     const userRecord = {
       sub: 1,
-      admin: 1,
+      admin: true,
       name: username,
       password,
-      active: 1,
+      active: true,
       attempts: 5,
       last_attempt: Date.now()
     };
     const error = new Error("There has been an error in bcrypt");
 
-    dbSpy.mockImplementationOnce(() => [userRecord]);
+    dbSpy.mockImplementationOnce(() => ({ rows: [userRecord] }));
     bcryptSpy.mockImplementationOnce(() => {
       throw error;
     });
@@ -172,14 +172,14 @@ describe("Login", () => {
   it("will return success: false if bcrypt throws an error", async () => {
     const userRecord = {
       sub: 1,
-      admin: 1,
+      admin: true,
       name: username,
       password,
-      active: 1
+      active: true
     };
     const error = new Error("There has been an error in bcrypt");
 
-    dbSpy.mockImplementationOnce(() => [userRecord]);
+    dbSpy.mockImplementationOnce(() => ({ rows: [userRecord] }));
     bcryptSpy.mockImplementationOnce(() => {
       throw error;
     });
@@ -203,14 +203,14 @@ describe("Login", () => {
   it("will return success: false if jwt.getToken throws an error", async () => {
     const userRecord = {
       sub: 1,
-      admin: 1,
+      admin: true,
       name: username,
       password,
-      active: 1
+      active: true
     };
     const error = new Error("There has been an error in bcrypt");
 
-    dbSpy.mockImplementationOnce(() => [userRecord]);
+    dbSpy.mockImplementationOnce(() => ({ rows: [userRecord] }));
     bcryptSpy.mockImplementationOnce((p1, p2) => p1 === p2);
     jwtSpy.mockImplementationOnce(() => {
       throw error;

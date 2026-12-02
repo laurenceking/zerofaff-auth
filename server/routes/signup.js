@@ -30,7 +30,7 @@ module.exports = async ({ username, email, password }) => {
         username,
         email
       ]);
-      if (result[0]) {
+      if (result.rows[0]) {
         return {
           success: false,
           status: 409,
@@ -39,17 +39,19 @@ module.exports = async ({ username, email, password }) => {
       }
 
       const passwordHash = bcrypt.hashSync(password, 8);
-      const insertResult = await asyncQuery(userSql.insert, {
+      const insertResult = await asyncQuery(userSql.insert, [
         username,
         email,
-        password: passwordHash
-      });
+        passwordHash
+      ]);
+      const insertId =
+        insertResult.rows[0] && insertResult.rows[0].id;
 
-      if (!insertResult.insertId) {
+      if (!insertId) {
         return { success: false, status: 500, message: "User creation failed" };
       }
       const emailSent = sendActivation({
-        id: insertResult.insertId,
+        id: insertId,
         email
       });
 

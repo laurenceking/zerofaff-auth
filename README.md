@@ -1,11 +1,19 @@
 # zerofaff-auth
-NodeJS JWT Authorization service with React frontend. User information is held in a mysql compatible database, with passwords encrypted. The service can be accessed through it's frontend react app or via a rest API.
+NodeJS JWT Authorization service with React frontend. User information is held in a PostgreSQL database, with passwords encrypted. The service can be accessed through it's frontend react app or via a rest API.
 
 ---
 
 
 ## Configure
 Configuration is held in `config/config.dev.js` and `config/config.prod.js`. These files are not commited into the repo. Copy `config/config.sample.js`, rename the copy for development or production and change the settings as necessary.
+
+## Database
+The service uses PostgreSQL. Create a database and apply the schema before starting the service:
+
+```bash
+createdb <database_name>
+psql -d <database_name> -f schema.sql
+```
 
 ## Keys
 Encryption keys should be stored in `server/keys/private.key` and `server/keys/public.key`.

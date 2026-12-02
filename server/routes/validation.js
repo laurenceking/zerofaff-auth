@@ -10,7 +10,7 @@ module.exports = {
           usernameOrEmail,
           usernameOrEmail
         ]);
-        if (result[0]) {
+        if (result.rows[0]) {
           return {
             success: false,
             status: 409,

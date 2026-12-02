@@ -1,7 +1,7 @@
 const cors = require("cors");
 const logger = require("./helpers/logger");
 
-const config = require("../../config");
+const config = require("../config");
 
 ["unhandledRejection", "uncaughtException"].forEach(event => {
   process.on(event, err => {
@@ -31,8 +31,7 @@ if (process.env.BUILD_TYPE) {
 
   app.use(
     webpackMiddleware(compiler, {
-      noInfo: true,
-      publicPath: webpackConfig.output.publicPath
+      stats: "errors-warnings"
     })
   );
 
@@ -52,9 +51,6 @@ app.set("view engine", "ejs");
 
 const index = require("./routes/index");
 app.use("/", index);
-
-const port = config.api.port;
-const hostname = ;
 
 app.listen(config.api.port, config.api.host, err => {
   if (err) {

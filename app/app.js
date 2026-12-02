@@ -1,6 +1,6 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 
 import { Main } from "./main";
 
-ReactDOM.render(<Main />, document.getElementById("react-container"));
+createRoot(document.getElementById("react-container")).render(<Main />);
