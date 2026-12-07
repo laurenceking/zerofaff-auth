@@ -6,3 +6,20 @@ body {font-size:1.3em;position:relative;background:url(images/background_light.p
 h1,h2,h3,h4,h5 {font-weight: normal;}
 
 #react-container { height: 100%; }
+
+/* Used by TextField to detect browser autofill (Chrome/Safari). */
+@keyframes onAutoFillStart {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+@keyframes onAutoFillCancel {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+
+input:-webkit-autofill {
+  animation-name: onAutoFillStart;
+}
+input:not(:-webkit-autofill) {
+  animation-name: onAutoFillCancel;
+}

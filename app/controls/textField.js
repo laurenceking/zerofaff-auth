@@ -6,10 +6,48 @@ import { Errors } from "./";
 
 export class TextField extends Component {
   state = {
-    focused: false
+    focused: false,
+    autofilled: false
   };
 
   input = null;
+
+  componentDidMount() {
+    // Browser autofill may prefill without firing React change events.
+    this.checkInputValue();
+    this.autofillTimer = setTimeout(this.checkInputValue, 400);
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.autofillTimer);
+  }
+
+  checkInputValue = () => {
+    if (!this.input) {
+      return;
+    }
+    const hasValue = !!this.input.value;
+    this.setState({ autofilled: hasValue });
+    this.syncAutofillValue();
+  };
+
+  syncAutofillValue = () => {
+    const { onChange, value } = this.props;
+    if (onChange && this.input && this.input.value && !value) {
+      onChange({ target: { value: this.input.value } });
+    }
+  };
+
+  onAnimationStart = e => {
+    if (e.animationName === "onAutoFillStart") {
+      this.setState({ autofilled: true });
+      this.syncAutofillValue();
+    } else if (e.animationName === "onAutoFillCancel") {
+      this.setState({
+        autofilled: !!(this.input && this.input.value)
+      });
+    }
+  };
 
   onKeyPress = e => {
     const { onSubmit } = this.props;
@@ -38,19 +76,23 @@ export class TextField extends Component {
   };
 
   render() {
-    const { error, errors, label, onChange, password, value } = this.props;
-    const { focused } = this.state;
+    const { autoComplete, error, errors, label, name, onChange, password, value } = this.props;
+    const { autofilled, focused } = this.state;
+    const hasValue = !!value || value === 0 || autofilled;
 
     return (
       <div className={css(styles.container)}>
         <label
-          className={css(styles.label, (value || focused) && styles.highLabel)}
+          className={css(styles.label, (hasValue || focused) && styles.highLabel)}
           onClick={this.onFocus}
         >
           {label}
         </label>
         <input
+          autoComplete={autoComplete}
           className={css(styles.input)}
+          name={name}
+          onAnimationStart={this.onAnimationStart}
           onBlur={this.onBlur}
           onChange={onChange}
           onFocus={this.onFocus}
@@ -74,9 +116,11 @@ export class TextField extends Component {
 }
 
 TextField.propTypes = {
+  autoComplete: PropTypes.string,
   error: PropTypes.string,
   errors: PropTypes.array,
   label: PropTypes.string,
+  name: PropTypes.string,
   onBlur: PropTypes.func,
   onChange: PropTypes.func,
   onFocus: PropTypes.func,
@@ -111,7 +155,11 @@ const styles = StyleSheet.create({
     opacity: 1,
     height: "100%",
     marginTop: "14px",
-    padding: "0 5px"
+    padding: "0 5px",
+    // Prevent Chrome's autofill background from clashing with the transparent input.
+    ":-webkit-autofill": {
+      transition: "background-color 99999s ease-in-out 0s"
+    }
   },
   label: {
     position: "absolute",

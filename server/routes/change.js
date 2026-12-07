@@ -36,6 +36,14 @@ module.exports = {
           };
         }
 
+        if (!user.password) {
+          return {
+            success: false,
+            status: 400,
+            message: "This account uses Google sign-in and has no local password"
+          };
+        }
+
         const match = await bcrypt.compare(password, user.password);
 
         if (match) {

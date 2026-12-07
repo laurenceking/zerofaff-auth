@@ -32,3 +32,13 @@ export const checkUsername = async username =>
 export const signUp = async data => await doFetch("/signup", data);
 
 export const login = async data => await doFetch("/login", data);
+
+export const googleLogin = async credential =>
+  await doFetch("/auth/google", { credential });
+
+export const getPublicConfig = async () =>
+  fetch("/config/public")
+    .then(response => response.json())
+    .catch(err => {
+      console.error(err);
+    });

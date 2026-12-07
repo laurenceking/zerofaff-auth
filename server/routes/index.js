@@ -28,6 +28,8 @@ const recover = require("./recover");
 const login = require("./login");
 const signup = require("./signup");
 const validation = require("./validation");
+const google = require("./google");
+const config = require("../../config");
 
 router.post("/activate", (req, res) => processPost(req, res, activate.token));
 router.post("/activate/resend", (req, res) =>
@@ -40,6 +42,14 @@ router.post("/change/password", (req, res) =>
 router.post("/recover", (req, res) => processPost(req, res, recover.reset));
 router.post("/login", (req, res) => processPost(req, res, login));
 router.post("/signup", (req, res) => processPost(req, res, signup));
+router.post("/auth/google", (req, res) => processPost(req, res, google));
+router.get("/config/public", (req, res) => {
+  const googleConfig = (config && config.google) || {};
+  res.json({
+    success: true,
+    googleClientId: googleConfig.clientId || null
+  });
+});
 router.post("/check/email", (req, res) =>
   processPost(req, res, validation.usernameOrEmail)
 );

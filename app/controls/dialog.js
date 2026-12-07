@@ -58,7 +58,6 @@ const styles = StyleSheet.create({
   container: {
     width: "100%",
     maxWidth: "600px",
-    height: "100%",
     maxHeight: "300px",
     transform: "translate(-50%, -50%)",
     top: "50%",

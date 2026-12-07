@@ -3,9 +3,10 @@ import PropTypes from "prop-types";
 
 import { StyleSheet, css } from "aphrodite";
 
-import { Dialog, FlatButton, RaisedButton, TextField } from "../controls";
+import { Dialog, FlatButton, GoogleSignIn, RaisedButton, TextField } from "../controls";
 
-import { checkEmail, checkUsername, signUp } from "../apiCalls";
+import { checkEmail, checkUsername, getPublicConfig, googleLogin, signUp } from "../apiCalls";
+import { GOOGLE_CLIENT_ID, URL_TO_LOGIN } from "../variables";
 
 export class SignUpForm extends Component {
   state = {
@@ -17,12 +18,19 @@ export class SignUpForm extends Component {
     usernameError: null,
     confirmationError: null,
     passwordError: null,
-    errors: []
+    errors: [],
+    googleClientId: GOOGLE_CLIENT_ID || ""
   };
 
   focused = null;
 
-  componentDidMount() {
+  async componentDidMount() {
+    if (!this.state.googleClientId) {
+      const config = await getPublicConfig();
+      if (config && config.googleClientId) {
+        this.setState({ googleClientId: config.googleClientId });
+      }
+    }
     if (this.focused) {
       this.focused.input.focus();
     }
@@ -114,7 +122,8 @@ export class SignUpForm extends Component {
   };
 
   onSignUp = async () => {
-    const { onRetryActivate, onSignUp } = this.props;
+    const { onRetryActivate, onRetryActivation, onSignUp } = this.props;
+    const retryActivation = onRetryActivation || onRetryActivate;
     const {
       email,
       emailError,
@@ -135,7 +144,9 @@ export class SignUpForm extends Component {
       if (response.success) {
         onSignUp(signUpData.username);
       } else if (response.activate) {
-        onRetryActivate(signUpData.username);
+        if (retryActivation) {
+          retryActivation(signUpData.username);
+        }
       } else if (response.message && typeof response.message === "object") {
         this.setState({
           usernameError: response.message.username || null,
@@ -150,6 +161,19 @@ export class SignUpForm extends Component {
     }
   };
 
+  onGoogleCredential = async credential => {
+    this.setState({ errors: [] });
+    const response = await googleLogin(credential);
+    if (response && response.success) {
+      const redirect = new URLSearchParams(window.location.search).get("redirect");
+      window.location = `${URL_TO_LOGIN}${redirect ? redirect : ""}#${response.token}`;
+    } else if (response && response.message) {
+      this.setState({ errors: [response.message] });
+    } else {
+      this.setState({ errors: ["Unable to sign in with Google"] });
+    }
+  };
+
   render() {
     const { onCancel } = this.props;
     const {
@@ -157,6 +181,7 @@ export class SignUpForm extends Component {
       email,
       emailError,
       errors,
+      googleClientId,
       password,
       passwordError,
       confirmationError,
@@ -211,6 +236,11 @@ export class SignUpForm extends Component {
             password={true}
             value={confirmation}
           />
+          <GoogleSignIn
+            clientId={googleClientId}
+            label="or sign up with"
+            onCredential={this.onGoogleCredential}
+          />
         </div>
       </Dialog>
     );
@@ -220,6 +250,7 @@ export class SignUpForm extends Component {
 SignUpForm.propTypes = {
   onCancel: PropTypes.func,
   onRetryActivate: PropTypes.func,
+  onRetryActivation: PropTypes.func,
   onSignUp: PropTypes.func
 };
 

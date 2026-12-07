@@ -14,7 +14,8 @@ const plugins = [
     __API_HOST__: JSON.stringify(config.api.host),
     __API_PORT__: JSON.stringify(config.api.port),
     __LOGIN__: JSON.stringify(config.site.login_url),
-    __SITE_TITLE__: JSON.stringify(config.site.title)
+    __SITE_TITLE__: JSON.stringify(config.site.title),
+    __GOOGLE_CLIENT_ID__: JSON.stringify((config.google && config.google.clientId) || "")
   }),
   new HtmlWebpackPlugin({
     template: './app/index.html'

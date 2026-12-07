@@ -38,6 +38,16 @@ module.exports = async ({ username, password }) => {
         };
       }
 
+      if (!user.password) {
+        return {
+          success: false,
+          status: 400,
+          message: user.google_id
+            ? "This account uses Google sign-in"
+            : "Invalid username/email or password"
+        };
+      }
+
       const match = await bcrypt.compare(password, user.password);
 
       if (match) {

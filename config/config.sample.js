@@ -27,6 +27,11 @@ module.exports = {
     login_url: "http://localhost:5001",
     title: "Authentication" 
   },
+  // Google OAuth (optional). Create OAuth 2.0 Web credentials in Google Cloud Console.
+  // Add the origin (e.g. http://localhost:3002) to "Authorized JavaScript origins".
+  google: {
+    clientId: ""
+  },
   token: {
     algorithm: "RS256",
     issuer: "auth",
