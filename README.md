@@ -7,7 +7,13 @@ Supports local username/password accounts (with email activation) and optional G
 
 
 ## Configure
-Configuration is held in `config/config.dev.js` and `config/config.prod.js`. These files are not commited into the repo. Copy `config/config.sample.js`, rename the copy for development or production and change the settings as necessary.
+Configuration is read from environment variables (and a local `.env` file if present).
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` as needed. Real process environment variables take precedence over values in `.env`.
 
 ## Database
 The service uses PostgreSQL. Create a database and apply the schema before starting the service:
@@ -27,6 +33,26 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_url TEXT;
 
 ## Keys
 Encryption keys should be stored in `server/keys/private.key` and `server/keys/public.key`.
+
+## Docker
+The server must listen on `0.0.0.0` inside a container (not `localhost`) to be reachable via port mapping.
+
+Build and run (exposed on host port 3002):
+
+```bash
+docker build -t zerofaff-auth .
+docker run --rm -p 3002:3002 --env-file .env \
+  -e API_HOST=0.0.0.0 \
+  -e DB_HOST=host.docker.internal \
+  -v "$(pwd)/server/keys:/usr/src/app/server/keys:ro" \
+  zerofaff-auth
+```
+
+Notes:
+- `host.docker.internal` works on Docker Desktop (macOS/Windows) for a DB running on the host. On Linux, use the host IP or a Docker network.
+- Mount real JWT keys into `/usr/src/app/server/keys` (the repo contains placeholders).
+- `APP_BASE_URL` controls links in activation/recovery emails.
+- If you build a Docker image, `LOGIN_URL` / `SITE_TITLE` / `GOOGLE_CLIENT_ID` are also used at frontend build time (set them in `.env` before `docker build`, or rebuild with those envs).
 
 ---
 ## Npm commands
@@ -58,8 +84,8 @@ npm run prettier:server // run prettier on the backend
 ## Google sign-in (optional)
 1. Create an OAuth 2.0 **Web application** client ID in [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
 2. Add your auth app origin to **Authorized JavaScript origins** (e.g. `http://localhost:3002`).
-3. Set `google.clientId` in `config/config.dev.js` / `config/config.prod.js`.
-4. Restart the server. The login and sign-up screens will show a "Continue with Google" button when a client ID is configured.
+3. Set `GOOGLE_CLIENT_ID` in `.env`.
+4. Restart/rebuild the app. The login and sign-up screens will show a "Continue with Google" button when a client ID is configured.
 
 Google accounts are created/linked server-side after verifying the Google ID token (`/auth/google`). If a verified Google email matches an existing local account, the Google identity is linked to that account.
 

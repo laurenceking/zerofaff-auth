@@ -22,7 +22,7 @@ export class LoginForm extends Component {
   async componentDidMount() {
     const urlParams = new URLSearchParams(window.location.search);
     this.redirect = urlParams.get("redirect");
-
+console.log("GCID", this.state.googleClientId);
     const { username } = this.props;
     if (username) {
       this.setState({ username });

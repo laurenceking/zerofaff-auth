@@ -1,0 +1,21 @@
+networks:
+  zergis:
+    external: true
+services:
+  auth:
+    build: .
+    networks:
+      - zergis
+    volumes:
+      - ".:/usr/src/app"
+      - /usr/src/app/node_modules
+    ports:
+      - "3002:3002"
+    env_file:
+      - .env
+    environment:
+      - BUILD_TYPE=docker
+      - DB_HOST=db
+    depends_on:
+      - db
+    restart: on-failure

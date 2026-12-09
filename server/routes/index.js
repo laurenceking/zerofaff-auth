@@ -25,6 +25,7 @@ router.get("/", (req, res) => {
 const activate = require("./activate");
 const change = require("./change");
 const recover = require("./recover");
+const retrieve = require("./retrieve");
 const login = require("./login");
 const signup = require("./signup");
 const validation = require("./validation");
@@ -45,9 +46,12 @@ router.post("/signup", (req, res) => processPost(req, res, signup));
 router.post("/auth/google", (req, res) => processPost(req, res, google));
 router.get("/config/public", (req, res) => {
   const googleConfig = (config && config.google) || {};
+  const siteConfig = (config && config.site) || {};
   res.json({
     success: true,
-    googleClientId: googleConfig.clientId || null
+    googleClientId: googleConfig.clientId || null,
+    loginUrl: siteConfig.login_url || "",
+    siteTitle: siteConfig.title || ""
   });
 });
 router.post("/check/email", (req, res) =>
@@ -58,6 +62,9 @@ router.post("/check/username", (req, res) =>
 );
 router.post("/check/token", (req, res) =>
   processPost(req, res, validation.token)
+);
+router.post("/retrieve/user", (req, res) =>
+  processPost(req, res, retrieve.user)
 );
 
 module.exports = router;

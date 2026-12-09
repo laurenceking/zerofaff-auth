@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+logs
+server/keys/private.key
+server/keys/public.key
+.DS_Store
+.env
+.env.*
+!.env.example
